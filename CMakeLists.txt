@@ -20,10 +20,28 @@ add_library(sieve
 target_include_directories(sieve PUBLIC include)
 target_link_libraries(sieve PUBLIC OpenMP::OpenMP_CXX)
 
+add_library(dot_product src/dot_product.cpp)
+target_include_directories(dot_product PUBLIC include)
+target_link_libraries(dot_product PUBLIC OpenMP::OpenMP_CXX)
+
+add_library(benchmark_support src/benchmark.cpp)
+target_include_directories(benchmark_support PUBLIC include)
+
 add_executable(test_sieve tests/test_sieve.cpp)
 target_link_libraries(test_sieve PRIVATE sieve)
+
+add_executable(test_dot_product tests/test_dot_product.cpp)
+target_link_libraries(test_dot_product PRIVATE dot_product)
+
+add_executable(test_benchmark tests/test_benchmark.cpp)
+target_link_libraries(test_benchmark PRIVATE benchmark_support)
+
+add_executable(bench_dot_product bench/dot_product_benchmark.cpp)
+target_link_libraries(bench_dot_product PRIVATE dot_product benchmark_support)
 
 enable_testing() 
 add_test(NAME sieve_basic COMMAND test_sieve basic)
 add_test(NAME sieve_segmented COMMAND test_sieve segmented)
 add_test(NAME sieve_parallel COMMAND test_sieve parallel)
+add_test(NAME dot_product COMMAND test_dot_product)
+add_test(NAME benchmark_support COMMAND test_benchmark)

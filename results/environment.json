@@ -1,0 +1,49 @@
+﻿{
+    "captured_at":  "2026-11-16T10:14:50.6200579+07:00",
+    "cpu":  "AMD Ryzen 7 260 w/ Radeon 780M Graphics",
+    "physical_cores":  8,
+    "logical_processors":  16,
+    "l2_cache_kb":  8192,
+    "l3_cache_kb":  16384,
+    "cache_devices":  [
+                          {
+                              "Level":  3,
+                              "InstalledSize":  512,
+                              "MaxCacheSize":  512
+                          },
+                          {
+                              "Level":  4,
+                              "InstalledSize":  8192,
+                              "MaxCacheSize":  8192
+                          },
+                          {
+                              "Level":  5,
+                              "InstalledSize":  16384,
+                              "MaxCacheSize":  16384
+                          }
+                      ],
+    "ram_bytes":  16350367744,
+    "operating_system":  "Microsoft Windows 11 Home Single Language",
+    "os_version":  "10.0.26200",
+    "compiler_path":  "C:\\msys64\\ucrt64\\bin\\g++.exe",
+    "compiler_version":  "g++.exe (Rev6, Built by MSYS2 project) 16.2.0\r\nCopyright (C) 2026 Free Software Foundation, Inc.\r\nThis is free software; see the source for copying conditions.  There is NO\r\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "cmake_version":  "cmake version 4.4.5",
+    "build_directory":  "build",
+    "build_type":  "Release",
+    "generator":  "Ninja",
+    "compiler_flags":  "",
+    "build_type_flags":  "-O3 -DNDEBUG",
+    "benchmark_compiler_openmp_metadata":  {
+                                               "compiler":  "GCC 16.2.0",
+                                               "cplusplus":  201703,
+                                               "standard_library":  "libstdc++ 20260807",
+                                               "openmp_spec":  202111,
+                                               "timer_steady":  true,
+                                               "timer_nominal_resolution_seconds":  1E-09,
+                                               "timer_observed_resolution_seconds":  1E-07,
+                                               "timer_high_resolution":  true
+                                           },
+    "openmp_runtime_library":  "C:\\msys64\\ucrt64\\bin\\libgomp-1.dll",
+    "openmp_runtime_version":  "version metadata unavailable",
+    "openmp_runtime_package":  null
+}
