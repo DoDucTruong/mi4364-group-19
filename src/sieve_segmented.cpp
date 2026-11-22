@@ -41,14 +41,21 @@ void multiples(std::vector<char>& is_prime,
         return;
     }
 
-    uint64_t multiple = std::max(L + offset, p * p);
-    while (multiple <= R) {
-        is_prime[multiple - L] = 0;
+    const uint64_t first = std::max(L + offset, p * p);
+    if (first > R) {
+        return;
+    }
 
-        if (R - multiple < p) {
-            break;
-        }
-        multiple += p;
+    const std::size_t len = static_cast<std::size_t>(R - L + 1);
+    std::size_t index = static_cast<std::size_t>(first - L);
+    if (p >= len) {
+        is_prime[index] = 0;
+        return;
+    }
+
+    const std::size_t step = static_cast<std::size_t>(p);
+    for (; index < len; index += step) {
+        is_prime[index] = 0;
     }
 }
 
@@ -80,9 +87,12 @@ std::uint64_t count_primes_segmented(std::uint64_t n,
     while ((sq + 1) <= n / (sq + 1)) ++sq;
     while (sq > 0 && sq > n / sq) --sq;
     const std::vector<std::uint64_t> primes = base_primes(sq);
-    std::uint64_t count = 0;
-    std::vector<char> is_prime(std::min<std::uint64_t>(segment_size, n - 1));
-    for (std::uint64_t L = 2; ; ) {
+    const std::uint64_t first = sq + 1;
+    const std::uint64_t span = n - first + 1;
+    std::uint64_t count = static_cast<std::uint64_t>(primes.size());
+    std::vector<char> is_prime(
+        static_cast<std::size_t>(std::min(segment_size, span)));
+    for (std::uint64_t L = first; ; ) {
         const std::uint64_t R = L + std::min(segment_size - 1, n - L);
         count += count_primes_segment(L, R, primes, is_prime);
 

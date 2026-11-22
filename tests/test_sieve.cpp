@@ -36,6 +36,38 @@ void test_known_values(const Counter& count, const std::string& name) {
     expect_equal(k.pi, count(k.n), name + " n=" + std::to_string(k.n));
 }
 
+void test_parallel_configurations() {
+  struct ScheduleCase {
+    Schedule schedule;
+    const char* name;
+  };
+
+  const ScheduleCase schedules[] = {
+      {Schedule::StaticBlock, "static block"},
+      {Schedule::StaticCyclic, "static cyclic"},
+      {Schedule::Dynamic, "dynamic"},
+  };
+  const int thread_counts[] = {1, 2, 4};
+  const int chunks[] = {0, 1, 3};
+  const Known known[] = {{2, 1}, {49, 15}, {10000, 1229}, {1000000, 78498}};
+
+  for (const ScheduleCase& mode : schedules) {
+    for (int threads : thread_counts) {
+      for (int chunk : chunks) {
+        const std::string name = "parallel " + std::string(mode.name) +
+                                 " T=" + std::to_string(threads) +
+                                 " chunk=" + std::to_string(chunk);
+        for (const Known& value : known) {
+          expect_equal(value.pi,
+                       count_primes_parallel(value.n, 4096, threads,
+                                             mode.schedule, chunk),
+                       name + " n=" + std::to_string(value.n));
+        }
+      }
+    }
+  }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -49,6 +81,7 @@ int main(int argc, char** argv) {
     test_known_values(
         [](std::uint64_t n) { return count_primes_parallel(n, 4096, 4, Schedule::Dynamic, 1); },
         "parallel T=4 dynamic");
+    test_parallel_configurations();
   } else {
     std::cerr << "unknown target: " << target << '\n';
     return 2;
