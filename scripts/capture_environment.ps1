@@ -55,7 +55,12 @@ if (-not $compilerCommand -and (Test-Path -LiteralPath $resolvedCompiler)) {
 
 $compilerName = [IO.Path]::GetFileName($compilerPath)
 if ($compilerName -match '^(cl|cl\.exe)$') {
-    $compilerVersion = (& $compilerPath /Bv 2>&1 | Out-String).Trim()
+    $versionOutput = & $env:ComSpec /d /c ('"' + $compilerPath + '" /Bv /? 2>&1')
+    $versionExitCode = $LASTEXITCODE
+    if ($versionExitCode -ne 0 -or -not $versionOutput) {
+        throw "Failed to query compiler version from '$compilerPath'."
+    }
+    $compilerVersion = ($versionOutput | Select-Object -First 1).Trim()
 } else {
     $compilerVersion = (& $compilerPath --version 2>&1 | Out-String).Trim()
 }

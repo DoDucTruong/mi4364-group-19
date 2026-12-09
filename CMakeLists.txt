@@ -5,6 +5,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if (MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -38,6 +42,9 @@ target_link_libraries(test_benchmark PRIVATE benchmark_support)
 
 add_executable(bench_dot_product bench/dot_product_benchmark.cpp)
 target_link_libraries(bench_dot_product PRIVATE dot_product benchmark_support)
+
+add_executable(bench_sieve bench/sieve_benchmark.cpp)
+target_link_libraries(bench_sieve PRIVATE sieve benchmark_support)
 
 enable_testing() 
 add_test(NAME sieve_basic COMMAND test_sieve basic)
