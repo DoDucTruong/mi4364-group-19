@@ -13,7 +13,7 @@ Thành viên: Đinh Việt Hoàng (Người 1), Đỗ Đức Trường (Người
 | `include/` | file header dùng chung (`sieve.h`) | Người 2 |
 | `src/` | code các thuật toán | Người 2 (baseline), Người 3 (phân đoạn, song song), Người 1 (tích vô hướng) |
 | `tests/` | bộ kiểm thử | Người 2 |
-| `bench/` | khung đo thời gian | Người 1 |
+| `bench/` | khung đo thời gian, chạy benchmark | Người 1, Người 3 |
 | `scripts/` | script chạy thí nghiệm, vẽ biểu đồ | Người 1, Người 3 |
 | `results/` | kết quả đo dạng CSV | Người 1, Người 3 |
 | `report/` | báo cáo, slide | cả nhóm, Người 2 gộp |
@@ -94,71 +94,33 @@ CSV được thiết kế theo cùng một định dạng cho cả hai bài toá
 
 Trường `configuration` dùng để lưu các tham số như `segment_bytes`, `schedule`, `chunk`. Các giá trị được xử lý theo chuẩn CSV, kể cả khi có ký tự đặc biệt cần quote.
 
-**Cách sử dụng cho bài toán Sieve**
+# Phần sàng số nguyên tố
 
-Đối với bài toán sàng, Người 3 chỉ cần sử dụng chung framework và cung cấp thông tin tương ứng với thuật toán đang chạy:
+Bài toán sàng khai báo ba hàm trong `include/sieve.h`, gồm `count_primes_basic` là bản Eratosthenes cơ bản của Người 2 làm mốc đối chiếu, Người 3 cài đặt bản phân đoạn tuần tự `count_primes_segmented` tái sử dụng vùng nhớ `segment_bytes` và bản song song `count_primes_parallel` dùng OpenMP với vùng nhớ riêng cho từng luồng qua ba kiểu lập lịch `StaticBlock`, `StaticCyclic`, `Dynamic`.
 
-- Đặt `problem = "sieve"`.
-- Đặt tên thuật toán ổn định, ví dụ `trial_division` hoặc `segmented_sieve`.
-- Nếu thay đổi kiểu lập lịch hoặc chunk thì sử dụng định danh cấu hình khác nhau.
-- Ghi các tham số như segment size, schedule và chunk vào trường `configuration`.
+Bộ kiểm thử của phần sàng được chạy qua CTest, hoặc khi gọi trực tiếp `test_sieve` có thể thêm `--heavy` để kiểm tra thêm ở hai mốc `10^9` và `10^10`:
 
-Mỗi tổ hợp thuật toán và cấu hình sẽ có một hàng kết quả tổng hợp cho mỗi số luồng. Kết quả chạy một luồng được dùng làm baseline để tính speedup và efficiency cho các lần chạy song song.
-
-Hai chỉ số này được tính thông qua hàm dùng chung:
-
-```cpp
-benchmark::compare(median_baseline, median_parallel, threads)
+```powershell
+ctest --test-dir build -C Release --output-on-failure -R sieve
 ```
 
-Ví dụ tích hợp benchmark cho Segmented Sieve:
+## Chạy benchmark sàng số nguyên tố
 
-```cpp
-#include "benchmark.h"
-#include "sieve.h"
-#include <string>
+Target `bench_sieve` dùng chung khung đo trên để so sánh ba hàm sàng và kiểm tra kết quả đếm tại mỗi `N` trước khi ghi CSV, trong đó bản cơ bản mặc định chỉ chạy tới `10^8` qua `--basic-max-n` để tránh tốn nhiều RAM còn các mốc lớn hơn lấy lần chạy phân đoạn đầu tiên làm chuẩn đối chiếu.
 
-const benchmark::Config config{5, 0.1};
-const std::string variant =
-    "segment_bytes=32768;schedule=dynamic;chunk=1";
+Ví dụ khảo sát `N` từ `10^8` đến `10^10` với các kích thước đoạn quanh mức bộ nhớ đệm:
 
-const auto serial = benchmark::run(
-    [&] {
-        return static_cast<double>(
-            count_primes_segmented(n, segment_bytes));
-    },
-    config);
-
-benchmark::write_csv_row(
-    csv, {"sieve", "segmented_sieve", variant, n, 1, serial,
-          1.0, 1.0, setup_seconds, 0});
-
-for (int threads : {2, 4, 8}) {
-    const auto parallel = benchmark::run(
-        [&] {
-            return static_cast<double>(count_primes_parallel(
-                n, segment_bytes, threads, Schedule::Dynamic, 1));
-        },
-        config);
-
-    const auto metrics = benchmark::compare(
-        serial.median_seconds(), parallel.median_seconds(), threads);
-
-    benchmark::write_csv_row(
-        csv, {"sieve", "segmented_sieve", variant, n, threads, parallel,
-              metrics.speedup, metrics.efficiency, setup_seconds, 0});
-}
+```powershell
+.\build\Release\bench_sieve.exe --sizes 100000000,1000000000,10000000000 --basic-max-n 100000000 --segment-bytes 32768,262144,2097152,8388608 --threads 1,2,4,8 --schedules static_block,static_cyclic,dynamic --chunks 1,4,16 --output results\sieve.csv
 ```
 
-Đây là ví dụ cách gọi API để tích hợp vào bài toán Sieve, không phải kết quả benchmark thực tế.
+Hoặc có thể gộp cả bước biên dịch, chạy khảo sát mặc định từ `10^8` đến `10^10`, ghi cấu hình máy vào `results\environment_sieve.json` và xuất biểu đồ sang `results\plots\sieve` bằng một lệnh (hỗ trợ thêm `-SkipBuild`, `-SkipEnvironment`, và `-SkipSegmented` / `--skip-segmented` khi đo mở rộng riêng `10^11` cho bản song song):
 
-Trong CMake, target benchmark của Sieve cần liên kết với cả thư viện `sieve` và `benchmark_support`:
-
-```cmake
-target_link_libraries(bench_sieve PRIVATE sieve benchmark_support)
+```powershell
+.\scripts\run_sieve_benchmark.ps1
 ```
 
-Khi thử nghiệm nhiều kiểu schedule hoặc chunk, cần chạy baseline tương ứng cho từng cấu hình để việc so sánh được thống nhất.
+Khi ghi CSV, các lịch tĩnh đặt `chunk=0` do `--chunks` chỉ dùng cho `dynamic`, còn speedup và efficiency của bản song song được tính theo bản phân đoạn tuần tự ở cùng `segment_bytes`, với `setup_seconds = 0` vì phần tạo số nguyên tố cơ sở và vùng nhớ đoạn nằm ngay trong hàm sàng.
 
 ## Ghi thông tin môi trường và vẽ biểu đồ
 
@@ -174,9 +136,9 @@ python .\scripts\plot_dot_product.py --input results\dot_product.csv --output-di
 python .\scripts\plot_sieve.py --input results\sieve.csv --output-dir results\plots\sieve
 ```
 
-Hai script `plot_dot_product.py` và `plot_sieve.py` được tách riêng để xử lý dữ liệu của từng bài toán, nhưng sử dụng chung định dạng CSV và cách trình bày biểu đồ.
+Hai script `plot_dot_product.py` và `plot_sieve.py` dùng chung định dạng CSV cho phần biểu đồ tổng quan; riêng `plot_sieve.py` tách thêm biểu đồ cột đối chiếu ba bản `Basic`, `Segmented`, `Parallel` ở cấu hình tốt nhất, biểu đồ cột nhóm theo `segment_bytes` ở từng mức luồng và bộ biểu đồ đường so sánh các kiểu lập lịch, `chunk` theo từng kích thước đoạn.
 
-Mỗi bài toán có ba biểu đồ:
+Các biểu đồ tổng quan gồm:
 
 1. **Execution Time:** Thời gian thực thi theo số luồng.
 2. **Speedup:** Mức tăng tốc khi chạy song song. Trục Y tự co theo số đo của từng kích thước dữ liệu; đường Ideal nét đứt chỉ hiển thị trong phạm vi trục để không kéo biểu đồ lên theo số luồng tối đa.
