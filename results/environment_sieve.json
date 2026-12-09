@@ -1,0 +1,55 @@
+﻿{
+    "captured_at":  "2026-12-09T07:33:55.3435709+07:00",
+    "cpu":  "12th Gen Intel(R) Core(TM) i5-12400F",
+    "physical_cores":  6,
+    "logical_processors":  12,
+    "l2_cache_kb":  7680,
+    "l3_cache_kb":  18432,
+    "cache_devices":  [
+                          {
+                              "Level":  3,
+                              "InstalledSize":  288,
+                              "MaxCacheSize":  288
+                          },
+                          {
+                              "Level":  3,
+                              "InstalledSize":  192,
+                              "MaxCacheSize":  192
+                          },
+                          {
+                              "Level":  4,
+                              "InstalledSize":  7680,
+                              "MaxCacheSize":  7680
+                          },
+                          {
+                              "Level":  5,
+                              "InstalledSize":  18432,
+                              "MaxCacheSize":  18432
+                          }
+                      ],
+    "ram_bytes":  17004474368,
+    "operating_system":  "Microsoft Windows 11 Pro",
+    "os_version":  "10.0.26300",
+    "compiler_path":  "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231/bin/Hostx64/x64/cl.exe",
+    "compiler_version":  "MSVC 195136243",
+    "cmake_version":  "cmake version 4.4.4",
+    "build_note":  "prebuilt Release binary built on MSVC host and executed on i5-12400F",
+    "build_directory":  "build",
+    "build_type":  "Release",
+    "generator":  "Visual Studio 18 2026",
+    "compiler_flags":  "/DWIN32 /D_WINDOWS /EHsc /openmp",
+    "build_type_flags":  "/O2 /Ob2 /DNDEBUG",
+    "benchmark_compiler_openmp_metadata":  {
+                                               "compiler":  "MSVC 195136243",
+                                               "cplusplus":  199711,
+                                               "standard_library":  "MSVC STL 145",
+                                               "openmp_spec":  200203,
+                                               "timer_steady":  true,
+                                               "timer_nominal_resolution_seconds":  1E-09,
+                                               "timer_observed_resolution_seconds":  1E-07,
+                                               "timer_high_resolution":  true
+                                           },
+    "openmp_runtime_library":  "vcomp140.dll",
+    "openmp_runtime_version":  null,
+    "openmp_runtime_package":  null
+}
