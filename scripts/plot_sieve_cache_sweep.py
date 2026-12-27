@@ -47,7 +47,7 @@ def plot_ucurve(csv_path, out_path):
 
     all_segs = sorted({s for s, _ in seq})
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.5, 5.6))
-    fig.suptitle(f"Khảo sát mịn ảnh hưởng kích thước đoạn theo biên Cache L1d/L2/L3 — i5-12400F (N = {format_size(size)})",
+    fig.suptitle(f"Ảnh hưởng của kích thước đoạn theo các mốc Cache L1d/L2/L3 — i5-12400F (N = {format_size(size)})",
                  fontsize=13)
     fig.text(0.5, 0.94,
              "L1d/2, L2/2, L3/12 và L3/6 là mốc dung lượng bình quân tham khảo theo số luồng, không phải phân vùng phần cứng cố định.",

@@ -96,9 +96,13 @@ Trường `configuration` dùng để lưu các tham số như `segment_bytes`, 
 
 # Phần sàng số nguyên tố
 
-Bài toán sàng khai báo ba hàm trong `include/sieve.h`, gồm `count_primes_basic` là bản Eratosthenes cơ bản của Người 2 làm mốc đối chiếu, Người 3 cài đặt bản phân đoạn tuần tự `count_primes_segmented` tái sử dụng vùng nhớ `segment_bytes` và bản song song `count_primes_parallel` dùng OpenMP với vùng nhớ riêng cho từng luồng qua ba kiểu lập lịch `StaticBlock`, `StaticCyclic`, `Dynamic`.
+Phần sàng khai báo 3 hàm trong `include/sieve.h`:
 
-Bộ kiểm thử của phần sàng được chạy qua CTest, hoặc khi gọi trực tiếp `test_sieve` có thể thêm `--heavy` để kiểm tra thêm ở hai mốc `10^9` và `10^10`:
+- `count_primes_basic` (Người 2): sàng Eratosthenes cơ bản, dùng làm mốc đối chiếu.
+- `count_primes_segmented` (Người 3): sàng phân đoạn tuần tự, cấp phát và dùng lại một mảng kích thước `segment_bytes`.
+- `count_primes_parallel` (Người 3): sàng phân đoạn song song bằng OpenMP, mỗi luồng giữ một mảng riêng, hỗ trợ 3 kiểu lập lịch `StaticBlock`, `StaticCyclic`, `Dynamic`.
+
+Chạy kiểm thử phần sàng bằng CTest. Khi gọi trực tiếp, truyền tên biến thể trước `--heavy`, ví dụ `test_sieve segmented --heavy` để kiểm tra thêm `10^9` và `10^10`:
 
 ```powershell
 ctest --test-dir build -C Release --output-on-failure -R sieve
@@ -106,21 +110,35 @@ ctest --test-dir build -C Release --output-on-failure -R sieve
 
 ## Chạy benchmark sàng số nguyên tố
 
-Target `bench_sieve` dùng chung khung đo trên để so sánh ba hàm sàng và kiểm tra kết quả đếm tại mỗi `N` trước khi ghi CSV, trong đó bản cơ bản mặc định chỉ chạy tới `10^8` qua `--basic-max-n` để tránh tốn nhiều RAM còn các mốc lớn hơn lấy lần chạy phân đoạn đầu tiên làm chuẩn đối chiếu.
+`bench_sieve` dùng chung khung đo trên để chạy benchmark và đối chiếu kết quả đếm tại mỗi `N` trước khi ghi CSV. Mặc định bản cơ bản chỉ chạy tới `10^8` (`--basic-max-n`) để tránh tốn RAM; từ mốc lớn hơn, kết quả của lần chạy phân đoạn đầu tiên được dùng làm mốc đối chiếu.
 
-Ví dụ khảo sát `N` từ `10^8` đến `10^10` với các kích thước đoạn quanh mức bộ nhớ đệm:
+Ví dụ chạy khảo sát từ `10^8` đến `10^10` với 4 mức `segment_bytes`:
 
 ```powershell
 .\build\Release\bench_sieve.exe --sizes 100000000,1000000000,10000000000 --basic-max-n 100000000 --segment-bytes 32768,262144,2097152,8388608 --threads 1,2,4,8 --schedules static_block,static_cyclic,dynamic --chunks 1,4,16 --output results\sieve.csv
 ```
 
-Hoặc có thể gộp cả bước biên dịch, chạy khảo sát mặc định từ `10^8` đến `10^10`, ghi cấu hình máy vào `results\environment_sieve.json` và xuất biểu đồ sang `results\plots\sieve` bằng một lệnh (hỗ trợ thêm `-SkipBuild`, `-SkipEnvironment`, và `-SkipSegmented` / `--skip-segmented` khi đo mở rộng riêng `10^11` cho bản song song):
+Có thể chạy trọn bộ (build, đo mặc định `10^8`–`10^10`, ghi môi trường vào `results\environment_sieve.json` và vẽ biểu đồ sang `results\plots\sieve`) bằng một lệnh:
 
 ```powershell
 .\scripts\run_sieve_benchmark.ps1
 ```
 
-Khi ghi CSV, các lịch tĩnh đặt `chunk=0` do `--chunks` chỉ dùng cho `dynamic`, còn speedup và efficiency của bản song song được tính theo bản phân đoạn tuần tự ở cùng `segment_bytes`, với `setup_seconds = 0` vì phần tạo số nguyên tố cơ sở và vùng nhớ đoạn nằm ngay trong hàm sàng.
+Script hỗ trợ thêm `-SkipBuild`, `-SkipEnvironment` và `-SkipSegmented` (chỉ đo bản song song khi cần thử cỡ rất lớn như `10^11`).
+
+Để đo chi tiết hơn theo nhiều kích thước đoạn `segment_bytes` quanh dung lượng cache L1/L2/L3 (bộ số liệu bổ sung trên i5-12400F):
+
+```powershell
+.\build\Release\bench_sieve.exe --sizes 100000000 --basic-max-n 0 --segment-bytes 4096,8192,16384,24576,32768,49152,65536,131072,262144,524288,655360,1048576,1310720,1572864,2097152,4194304,8388608 --threads 1,6,12 --schedules dynamic --chunks 4 --output results\sieve_sweep_cache_1e8.csv
+
+.\build\Release\bench_sieve.exe --sizes 1000000000 --basic-max-n 0 --segment-bytes 8192,16384,24576,32768,49152,65536,131072,262144,524288,655360,1048576,1310720,1572864,2097152,4194304,8388608 --threads 1,6,12 --schedules dynamic --chunks 16 --output results\sieve_sweep_cache_1e9.csv
+```
+
+Quy ước ghi CSV cho phần sàng:
+
+- Các lịch tĩnh ghi `chunk=0` vì `--chunks` chỉ áp dụng cho `dynamic`.
+- Speedup và efficiency của bản song song được tính theo bản phân đoạn tuần tự ở cùng `segment_bytes`.
+- `setup_seconds = 0` do việc sinh số nguyên tố cơ sở và cấp phát mảng đoạn nằm ngay trong hàm sàng.
 
 ## Ghi thông tin môi trường và vẽ biểu đồ
 
@@ -134,9 +152,13 @@ python -m pip install -r scripts\requirements.txt
 python .\scripts\plot_dot_product.py --input results\dot_product.csv --output-dir results\plots\dot_product
 
 python .\scripts\plot_sieve.py --input results\sieve.csv --output-dir results\plots\sieve
+
+python .\scripts\plot_sieve_cache_sweep.py --input results\sieve_sweep_cache_1e8.csv --output results\plots\sieve\sieve_n100000000_cache_ucurve_i5.png
+
+python .\scripts\plot_sieve_cache_sweep.py --input results\sieve_sweep_cache_1e9.csv --output results\plots\sieve\sieve_n1000000000_cache_ucurve_i5.png
 ```
 
-Hai script `plot_dot_product.py` và `plot_sieve.py` dùng chung định dạng CSV cho phần biểu đồ tổng quan; riêng `plot_sieve.py` tách thêm biểu đồ cột đối chiếu ba bản `Basic`, `Segmented`, `Parallel` ở cấu hình tốt nhất, biểu đồ cột nhóm theo `segment_bytes` ở từng mức luồng và bộ biểu đồ đường so sánh các kiểu lập lịch, `chunk` theo từng kích thước đoạn.
+`plot_dot_product.py` và `plot_sieve.py` dùng chung định dạng CSV cho bộ biểu đồ tổng quan. Riêng `plot_sieve.py` vẽ thêm biểu đồ cột so sánh 3 phiên bản `Basic`/`Segmented`/`Parallel`, biểu đồ cột nhóm theo `segment_bytes` và biểu đồ đường so sánh các kiểu lập lịch; còn `plot_sieve_cache_sweep.py` vẽ thời gian và speedup theo nhiều mức `segment_bytes` kèm các mốc dung lượng cache tham khảo.
 
 Các biểu đồ tổng quan gồm:
 
