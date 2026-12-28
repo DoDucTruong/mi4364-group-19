@@ -1,7 +1,7 @@
 # Đóng góp của từng thành viên
 
-| Thành viên | Phần việc | Commit / pull request chính |
+| Thành viên | Phần việc | Commit chính |
 |---|---|---|
-| Đinh Việt Hoàng (Người 1) | Tích vô hướng; khung đo dùng chung; script vẽ biểu đồ; Tổng hợp cuối cùng | |
-| Đỗ Đức Trường (Người 2) | Thiết kế, PCAM, baseline, bộ kiểm thử bài sàng; quản lý kho; README; gộp báo cáo | |
-| Đỗ Duy Hoàng (Người 3) | Sàng phân đoạn tuần tự và song song; thực nghiệm bài sàng | |
+| Đinh Việt Hoàng (Người 1) | Tích vô hướng tuần tự và song song; khung đo dùng chung; script vẽ biểu đồ; README phần tích vô hướng; làm báo cáo | [`8e7d6db`](https://github.com/DoDucTruong/mi4364-group-19/commit/8e7d6db): tích vô hướng, khung đo, kết quả đo và biểu đồ<br>[`818cf46`](https://github.com/DoDucTruong/mi4364-group-19/commit/818cf46): đưa báo cáo và slide vào repo |
+| Đỗ Đức Trường (Người 2) | Tạo và quản lý kho; thiết kế, PCAM; giao diện `sieve.h`; sàng cơ bản; bộ kiểm thử bài sàng; làm báo cáo | [`92567b5`](https://github.com/DoDucTruong/mi4364-group-19/commit/92567b5): khung dự án<br>[`916b677`](https://github.com/DoDucTruong/mi4364-group-19/commit/916b677): giao diện dùng chung `sieve.h`<br>[`f21edf2`](https://github.com/DoDucTruong/mi4364-group-19/commit/f21edf2): sàng cơ bản, CMake và test ban đầu<br>[`443d2ef`](https://github.com/DoDucTruong/mi4364-group-19/commit/443d2ef): mở rộng bộ kiểm thử bài sàng |
+| Đỗ Duy Hoàng (Người 3) | Sàng phân đoạn tuần tự và song song; benchmark, thực nghiệm và biểu đồ bài sàng; README phần sàng; làm báo cáo | [`60a81d6`](https://github.com/DoDucTruong/mi4364-group-19/commit/60a81d6): sàng phân đoạn tuần tự<br>[`3163c62`](https://github.com/DoDucTruong/mi4364-group-19/commit/3163c62): sàng song song OpenMP<br>[`1d0506d`](https://github.com/DoDucTruong/mi4364-group-19/commit/1d0506d): công cụ benchmark bài sàng<br>[`694bcf5`](https://github.com/DoDucTruong/mi4364-group-19/commit/694bcf5): kết quả đo và biểu đồ<br>[`b3a0e24`](https://github.com/DoDucTruong/mi4364-group-19/commit/b3a0e24): quét kích thước đoạn theo cache |
